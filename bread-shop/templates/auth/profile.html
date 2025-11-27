@@ -1,0 +1,116 @@
+{{ define "title" }}الملف الشخصي - متجر الخبز{{ end }}
+
+{{ define "content" }}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+        <li class="breadcrumb-item active">الملف الشخصي</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body text-center">
+                {{ if .user.Avatar }}
+                <img src="{{ .user.Avatar }}" alt="الصورة الشخصية" class="profile-avatar">
+                {{ else }}
+                <img src="https://picsum.photos/seed/user{{ .user.ID }}/150/150.jpg" alt="الصورة الشخصية" class="profile-avatar">
+                {{ end }}
+                
+
+                <h3 class="mt-3">{{ .user.FirstName }} {{ .user.LastName }}</h3>
+                <p class="text-muted">@{{ .user.Username }}</p>
+
+                <div class="d-flex justify-content-center mb-3">
+                    <span class="badge bg-primary ms-2">عضو منذ {{ .user.CreatedAt.Format "2006/01/02" }}</span>
+                    {{ if .user.IsAdmin }}
+                    <span class="badge bg-danger">مدير</span>
+                    {{ end }}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="/profile/edit" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i>تعديل الملف الشخصي
+                    </a>
+                    <a href="/change-password" class="btn btn-outline-secondary">
+                        <i class="fas fa-key me-2"></i>تغيير كلمة المرور
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="true">المعلومات الشخصية</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab" aria-controls="orders" aria-selected="false">طلباتي</button>
+            </li>
+        </ul>
+
+        <div class="tab-content p-3 bg-white rounded shadow-sm" id="profileTabsContent">
+            <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+                <div class="profile-info">
+                    <h3>المعلومات الشخصية</h3>
+
+                    <div class="profile-info-item">
+                        <strong>الاسم الكامل:</strong>
+                        <span>{{ .user.FirstName }} {{ .user.LastName }}</span>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <strong>اسم المستخدم:</strong>
+                        <span>{{ .user.Username }}</span>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <strong>البريد الإلكتروني:</strong>
+                        <span>{{ .user.Email }}</span>
+                    </div>
+
+                    {{ if .user.Phone }}
+                    <div class="profile-info-item">
+                        <strong>رقم الهاتف:</strong>
+                        <span>{{ .user.Phone }}</span>
+                    </div>
+                    {{ end }}
+
+                    {{ if .user.Address }}
+                    <div class="profile-info-item">
+                        <strong>العنوان:</strong>
+                        <span>{{ .user.Address }}</span>
+                    </div>
+                    {{ end }}
+
+                    <div class="profile-info-item">
+                        <strong>تاريخ التسجيل:</strong>
+                        <span>{{ .user.CreatedAt.Format "2006/01/02 15:04" }}</span>
+                    </div>
+
+                    {{ if .user.LastLogin }}
+                    <div class="profile-info-item">
+                        <strong>آخر تسجيل دخول:</strong>
+                        <span>{{ .user.LastLogin.Format "2006/01/02 15:04" }}</span>
+                    </div>
+                    {{ end }}
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="orders" role="tabpanel" aria-labelledby="orders-tab">
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                    <h4>لا توجد طلبات حالياً</h4>
+                    <p class="text-muted">ابدأ بالتسوق الآن واستمتع بمنتجاتنا المميزة</p>
+                    <a href="/products" class="btn btn-primary">
+                        <i class="fas fa-shopping-cart me-2"></i>التسوق الآن
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}
+

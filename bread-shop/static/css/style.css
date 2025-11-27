@@ -1,0 +1,75 @@
+/* تصميم خاص لمتجر الخبز */
+
+:root {
+    --primary-color: #f4d1ae;
+    --secondary-color: #8b4513;
+    --text-color: #333;
+    --light-color: #f8f9fa;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+/* شريط التنقل */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    color: var(--secondary-color) !important;
+}
+
+/* البطاقات */
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* الأزرار */
+.btn-primary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+.btn-primary:hover {
+    background-color: #6d370f;
+    border-color: #6d370f;
+}
+
+/* التذييل */
+footer {
+    background-color: var(--light-color);
+    margin-top: auto;
+}
+
+/* صفحة تفاصيل المنتج */
+.input-group {
+    max-width: 200px;
+}
+
+/* الرسائل */
+.alert {
+    border-radius: 0;
+}
+
+/* تصميم للشاشات الصغيرة */
+@media (max-width: 768px) {
+    .card-img-top {
+        height: 150px;
+    }
+}

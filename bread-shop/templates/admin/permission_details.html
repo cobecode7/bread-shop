@@ -1,0 +1,38 @@
+{{define "content"}}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">تفاصيل الصلاحية: {{.permission.Name}}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="/admin/permissions" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-right"></i> العودة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">معلومات الصلاحية</div>
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tr>
+                <th>المعرف:</th>
+                <td>{{.permission.ID}}</td>
+            </tr>
+            <tr>
+                <th>اسم الصلاحية:</th>
+                <td>{{.permission.Name}}</td>
+            </tr>
+            <tr>
+                <th>الوصف:</th>
+                <td>{{.permission.Description}}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="/admin/permissions/{{.permission.ID}}/edit" class="btn btn-warning">
+        <i class="fas fa-edit"></i> تعديل الصلاحية
+    </a>
+</div>
+{{end}}

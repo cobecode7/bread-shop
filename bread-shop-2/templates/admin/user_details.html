@@ -1,0 +1,158 @@
+{{define "content"}}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">تفاصيل المستخدم: {{.user.Username}}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="/admin/users" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-right"></i> العودة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">المعلومات الأساسية</div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>المعرف:</th>
+                        <td>{{.user.ID}}</td>
+                    </tr>
+                    <tr>
+                        <th>اسم المستخدم:</th>
+                        <td>{{.user.Username}}</td>
+                    </tr>
+                    <tr>
+                        <th>البريد الإلكتروني:</th>
+                        <td>{{.user.Email}}</td>
+                    </tr>
+                    <tr>
+                        <th>الاسم الكامل:</th>
+                        <td>{{.user.FirstName}} {{.user.LastName}}</td>
+                    </tr>
+                    <tr>
+                        <th>رقم الهاتف:</th>
+                        <td>{{.user.Phone}}</td>
+                    </tr>
+                    <tr>
+                        <th>العنوان:</th>
+                        <td>{{.user.Address}}</td>
+                    </tr>
+                    <tr>
+                        <th>الحالة:</th>
+                        <td>
+                            {{if .user.IsActive}}
+                                <span class="badge bg-success">نشط</span>
+                            {{else}}
+                                <span class="badge bg-danger">غير نشط</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>مدير:</th>
+                        <td>
+                            {{if .user.IsAdmin}}
+                                <span class="badge bg-warning">نعم</span>
+                            {{else}}
+                                <span class="badge bg-secondary">لا</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>تاريخ الإنشاء:</th>
+                        <td>{{.user.CreatedAt.Format "2006-01-02 15:04:05"}}</td>
+                    </tr>
+                    <tr>
+                        <th>آخر تحديث:</th>
+                        <td>{{.user.UpdatedAt.Format "2006-01-02 15:04:05"}}</td>
+                    </tr>
+                    {{if .user.LastLogin}}
+                    <tr>
+                        <th>آخر تسجيل دخول:</th>
+                        <td>{{.user.LastLogin.Format "2006-01-02 15:04:05"}}</td>
+                    </tr>
+                    {{end}}
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">الأدوار والصلاحيات</div>
+            <div class="card-body">
+                <h5>الأدوار الحالية:</h5>
+                <div class="mb-3">
+                    {{range .user.Roles}}
+                        <span class="badge bg-primary me-1">{{.Name}}</span>
+                    {{else}}
+                        <span class="text-muted">لا توجد أدوار</span>
+                    {{end}}
+                </div>
+
+                <h5>إضافة دور:</h5>
+                <form id="assignRoleForm">
+                    <div class="mb-3">
+                        <select class="form-select" id="roleId" name="role_id" required>
+                            <option value="" selected disabled>اختر دورًا</option>
+                            {{range .roles}}
+                                {{if not (contains $.user.Roles .Name)}}
+                                <option value="{{.ID}}">{{.Name}} - {{.Description}}</option>
+                                {{end}}
+                            {{end}}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">إضافة دور</button>
+                </form>
+
+                <h5 class="mt-4">الصلاحيات:</h5>
+                <div>
+                    {{range .user.Permissions}}
+                        <span class="badge bg-info me-1">{{.Name}}</span>
+                    {{else}}
+                        <span class="text-muted">لا توجد صلاحيات</span>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('assignRoleForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const roleId = document.getElementById('roleId').value;
+    const userId = {{.user.ID}};
+
+    fetch(`/admin/users/${userId}/roles`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            role_id: parseInt(roleId)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+        } else {
+            alert(data.message);
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء إضافة الدور');
+    });
+});
+
+// دالة للتحقق مما إذا كان الدور موجودًا بالفعل
+function contains(roles, roleName) {
+    return roles.some(role => role.Name === roleName);
+}
+</script>
+{{end}}

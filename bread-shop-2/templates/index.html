@@ -1,0 +1,89 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<!-- قسم البطل -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">مرحباً بك في متجر الخبز</h1>
+        <p class="lead mb-4">نقدم ألذ أنواع الخبز الطازج المصنوع من أفضل المواد الأولية</p>
+        <a href="/products" class="btn btn-light btn-lg">تصفح منتجاتنا</a>
+    </div>
+</section>
+
+<!-- المحتوى الرئيسي -->
+<main>
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">منتجاتنا المميزة</h2>
+            <p class="text-muted">اختر من تشكيلتنا المميزة من الخبز الطازج</p>
+        </div>
+
+        <div class="row">
+            {{range .products}}
+            <div class="col-md-4 mb-4">
+                <div class="card product-card h-100">
+                    {{if .IsSpecial}}
+                    <span class="badge bg-danger badge-special">عرض خاص</span>
+                    {{end}}
+                    <img src="{{.ImageURL}}" class="card-img-top product-image" alt="{{.Name}}">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{.Name}}</h5>
+                        <p class="card-text text-muted">{{.Category}}</p>
+                        <p class="card-text">{{.Description}}</p>
+                        <div class="mt-auto">
+                            <div class="mb-3">
+                                {{if .IsSpecial}}
+                                    <span class="product-old-price">{{.Price}} ريال</span>
+                                    <span class="special-price">{{.SpecialPrice}} ريال</span>
+                                {{else}}
+                                    <span class="product-price">{{.Price}} ريال</span>
+                                {{end}}
+                            </div>
+                            {{if not .IsAvailable}}
+                                <span class="badge bg-secondary">غير متوفر</span>
+                            {{end}}
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="/product/{{.ID}}" class="btn btn-outline-primary">عرض التفاصيل</a>
+                                {{if .IsAvailable}}
+                                <button class="btn btn-primary add-to-cart" data-id="{{.ID}}" data-name="{{.Name}}">
+                                    <i class="fas fa-cart-plus me-1"></i> أضف للسلة
+                                </button>
+                                {{end}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="/products" class="btn btn-outline-primary btn-lg">عرض جميع المنتجات</a>
+        </div>
+    </div>
+</main>
+{{end}}
+
+{{define "scripts"}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // إضافة منتج للسلة
+        const addToCartButtons = document.querySelectorAll('.add-to-cart');
+        addToCartButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const productId = this.getAttribute('data-id');
+                const productName = this.getAttribute('data-name');
+
+                // محاكاة إضافة المنتج للسلة
+                showToast(`تم إضافة ${productName} إلى السلة`);
+
+                // تحديث عداد السلة
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount) {
+                    cartCount.textContent = parseInt(cartCount.textContent) + 1;
+                }
+            });
+        });
+    });
+</script>
+{{end}}

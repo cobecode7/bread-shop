@@ -1,0 +1,8 @@
+nohup: ignoring input
+Database tables created successfully
+Starting database migrations...
+Skipping empty migration: 001_add_product_fields.sql
+Successfully applied migration: 002_insert_default_data.sql
+Skipping empty migration: 003_create_roles_permissions_tables.sql
+Skipping empty migration: 004_insert_default_roles_permissions.sql
+Failed to initialize database: failed to run migrations: failed to execute migration migrations/005_add_updated_at_to_users.sql: pq: column "updated_at" of relation "users" already exists

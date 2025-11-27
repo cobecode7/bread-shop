@@ -1,0 +1,210 @@
+{{define "content"}}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">الصلاحيات</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createPermissionModal">
+                <i class="fas fa-plus"></i> إضافة صلاحية جديدة
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload();">
+                <i class="fas fa-sync-alt"></i> تحديث
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>اسم الصلاحية</th>
+                        <th>الوصف</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range $index, $permission := .permissions}}
+                    <tr>
+                        <td>{{$permission.ID}}</td>
+                        <td>{{$permission.Name}}</td>
+                        <td>{{$permission.Description}}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="/admin/permissions/{{$permission.ID}}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="editPermission({{$permission.ID}}, '{{$permission.Name}}', '{{$permission.Description}}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deletePermission({{$permission.ID}})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="4" class="text-center">لا توجد صلاحيات</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- نموذج إنشاء صلاحية جديدة -->
+<div class="modal fade" id="createPermissionModal" tabindex="-1" aria-labelledby="createPermissionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createPermissionModalLabel">إضافة صلاحية جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createPermissionForm">
+                    <div class="mb-3">
+                        <label for="permissionName" class="form-label">اسم الصلاحية</label>
+                        <input type="text" class="form-control" id="permissionName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="permissionDescription" class="form-label">الوصف</label>
+                        <textarea class="form-control" id="permissionDescription" name="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="createPermission()">حفظ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- نموذج تعديل صلاحية -->
+<div class="modal fade" id="editPermissionModal" tabindex="-1" aria-labelledby="editPermissionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPermissionModalLabel">تعديل الصلاحية</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editPermissionForm">
+                    <input type="hidden" id="editPermissionId" name="id">
+                    <div class="mb-3">
+                        <label for="editPermissionName" class="form-label">اسم الصلاحية</label>
+                        <input type="text" class="form-control" id="editPermissionName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editPermissionDescription" class="form-label">الوصف</label>
+                        <textarea class="form-control" id="editPermissionDescription" name="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="updatePermission()">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// إنشاء صلاحية جديدة
+function createPermission() {
+    const name = document.getElementById('permissionName').value;
+    const description = document.getElementById('permissionDescription').value;
+
+    fetch('/admin/permissions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            name: name,
+            description: description
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+        } else {
+            alert(data.message);
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء إنشاء الصلاحية');
+    });
+}
+
+// تعديل صلاحية
+function editPermission(id, name, description) {
+    document.getElementById('editPermissionId').value = id;
+    document.getElementById('editPermissionName').value = name;
+    document.getElementById('editPermissionDescription').value = description;
+
+    new bootstrap.Modal(document.getElementById('editPermissionModal')).show();
+}
+
+// تحديث صلاحية
+function updatePermission() {
+    const id = document.getElementById('editPermissionId').value;
+    const name = document.getElementById('editPermissionName').value;
+    const description = document.getElementById('editPermissionDescription').value;
+
+    fetch(`/admin/permissions/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            name: name,
+            description: description
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+        } else {
+            alert(data.message);
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء تحديث الصلاحية');
+    });
+}
+
+// حذف صلاحية
+function deletePermission(id) {
+    if (confirm('هل أنت متأكد من أنك تريد حذف هذه الصلاحية؟')) {
+        fetch(`/admin/permissions/${id}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+            } else {
+                alert(data.message);
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('حدث خطأ أثناء حذف الصلاحية');
+        });
+    }
+}
+</script>
+{{end}}
+

@@ -1,0 +1,132 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<main class="product-details-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold">منتجاتنا</h1>
+            <p class="text-muted">نقدم مجموعة متنوعة من الخبز الطازج لتناسب جميع الأذواق</p>
+        </div>
+
+        <!-- فلاتر المنتجات -->
+        <div class="text-center mb-4">
+            <button class="category-btn active" data-category="all">الكل</button>
+            <button class="category-btn" data-category="خبز عربي">خبز عربي</button>
+            <button class="category-btn" data-category="خبز صحي">خبز صحي</button>
+            <button class="category-btn" data-category="معجنات">معجنات</button>
+            <button class="category-btn" data-category="حلويات">حلويات</button>
+        </div>
+
+        <div class="row" id="productsContainer">
+            {{range .products}}
+            <div class="col-md-4 mb-4 product-item" data-category="{{.Category}}">
+                <div class="card product-card h-100">
+                    {{if .IsSpecial}}
+                    <span class="badge bg-danger badge-special">عرض خاص</span>
+                    {{end}}
+                    <img src="{{.ImageURL}}" class="card-img-top product-image" alt="{{.Name}}">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{.Name}}</h5>
+                        <p class="card-text text-muted">{{.Category}}</p>
+                        <p class="card-text">{{.Description}}</p>
+                        <div class="mt-auto">
+                            <div class="mb-3">
+                                {{if .IsSpecial}}
+                                    <span class="product-old-price">{{.Price}} ريال</span>
+                                    <span class="special-price">{{.SpecialPrice}} ريال</span>
+                                {{else}}
+                                    <span class="product-price">{{.Price}} ريال</span>
+                                {{end}}
+                            </div>
+                            {{if not .IsAvailable}}
+                                <span class="badge bg-secondary">غير متوفر</span>
+                            {{end}}
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="/product/{{.ID}}" class="btn btn-outline-primary">عرض التفاصيل</a>
+                                {{if .IsAvailable}}
+                                <button class="btn btn-primary add-to-cart" data-id="{{.ID}}" data-name="{{.Name}}">
+                                    <i class="fas fa-cart-plus me-1"></i> أضف للسلة
+                                </button>
+                                {{end}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {{end}}
+        </div>
+
+        <!-- لا توجد نتائج -->
+        <div class="text-center py-5 d-none" id="noResults">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h4>لا توجد منتجات متاحة في هذه الفئة</h4>
+            <p class="text-muted">جرب فئة أخرى أو <a href="#" class="text-primary" id="showAll">عرض جميع المنتجات</a></p>
+        </div>
+    </div>
+</main>
+{{end}}
+
+{{define "scripts"}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // فلترة المنتجات حسب الفئة
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const productItems = document.querySelectorAll('.product-item');
+        const noResults = document.getElementById('noResults');
+        const showAllLink = document.getElementById('showAll');
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const category = this.getAttribute('data-category');
+
+                // تحديث الأزرار النشطة
+                categoryButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+
+                let visibleCount = 0;
+
+                // فلترة المنتجات
+                productItems.forEach(item => {
+                    if (category === 'all' || item.getAttribute('data-category') === category) {
+                        item.style.display = 'block';
+                        visibleCount++;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+
+                // إظهار أو إخفاء رسالة عدم وجود نتائج
+                if (visibleCount === 0) {
+                    noResults.classList.remove('d-none');
+                } else {
+                    noResults.classList.add('d-none');
+                }
+            });
+        });
+
+        // عرض جميع المنتجات عند النقر على الرابط
+        showAllLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('[data-category="all"]').click();
+        });
+
+        // إضافة منتج للسلة
+        const addToCartButtons = document.querySelectorAll('.add-to-cart');
+        addToCartButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const productId = this.getAttribute('data-id');
+                const productName = this.getAttribute('data-name');
+
+                // محاكاة إضافة المنتج للسلة
+                showToast(`تم إضافة ${productName} إلى السلة`);
+
+                // تحديث عداد السلة
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount) {
+                    cartCount.textContent = parseInt(cartCount.textContent) + 1;
+                }
+            });
+        });
+    });
+</script>
+{{end}}

@@ -1,0 +1,303 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<main class="product-details-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="product-details-image">
+                    <img src="{{.product.ImageURL}}" class="img-fluid" alt="{{.product.Name}}">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="breadcrumb mb-4">
+                    <a href="/" class="text-decoration-none text-muted">الرئيسية</a>
+                    <span class="mx-2">/</span>
+                    <a href="/products" class="text-decoration-none text-muted">منتجاتنا</a>
+                    <span class="mx-2">/</span>
+                    <span class="text-muted">{{.product.Name}}</span>
+                </div>
+
+                <h1 class="fw-bold mb-3">{{.product.Name}}</h1>
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-warning text-dark px-3 py-2 me-2">{{.product.Category}}</span>
+                    <div class="text-warning">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                        <span class="text-muted ms-1">(4.5)</span>
+                    </div>
+                </div>
+
+                <p class="lead mb-4">{{.product.Description}}</p>
+
+                <div class="bg-light p-3 rounded mb-4">
+                    {{if .product.IsSpecial}}
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-danger fs-6 p-2">عرض خاص</span>
+                            <span class="product-old-price ms-3">{{.product.Price}} ريال</span>
+                            <span class="special-price fs-3 fw-bold">{{.product.SpecialPrice}} ريال</span>
+                        </div>
+                    {{else}}
+                        <span class="product-price fs-3 fw-bold">{{.product.Price}} ريال</span>
+                    {{end}}
+                    {{if not .product.IsAvailable}}
+                        <span class="badge bg-secondary fs-6 p-2">غير متوفر</span>
+                    {{end}}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">الكمية:</label>
+                    <div class="input-group quantity-selector">
+                        <button class="btn btn-outline-secondary" type="button" id="decreaseQty">-</button>
+                        <input type="text" class="form-control text-center" id="quantity" value="1" readonly>
+                        <button class="btn btn-outline-secondary" type="button" id="increaseQty">+</button>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-4">
+                    {{if .product.IsAvailable}}
+                    <button class="btn btn-primary btn-lg me-3 add-to-cart" data-id="{{.product.ID}}" data-name="{{.product.Name}}">
+                        <i class="fas fa-cart-plus me-2"></i> أضف إلى السلة
+                    </button>
+                    {{else}}
+                    <button class="btn btn-secondary btn-lg me-3" disabled>غير متوفر حالياً</button>
+                    {{end}}
+                    <button class="btn btn-outline-primary btn-lg">
+                        <i class="far fa-heart me-2"></i> أضف للمفضلة
+                    </button>
+                </div>
+
+                <div class="product-info">
+                    <h5 class="mb-3">معلومات المنتج</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> الوزن: {{.product.Weight}} جرام</li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> مصنوع من أفضل المواد الأولية</li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> طازج يومياً</li>
+                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> خالي من المواد الحافظة</li>
+                    </ul>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="mb-3">المكونات</h5>
+                        <p>{{.product.Ingredients}}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="mb-3">القيمة الغذائية</h5>
+                        <p>{{.product.NutritionInfo}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- منتجات ذات صلة -->
+        <div class="related-products mt-5 pt-5">
+            <h3 class="text-center mb-4 fw-bold">منتجات ذات صلة</h3>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card product-card h-100">
+                        <span class="badge bg-danger badge-special">عرض خاص</span>
+                        <img src="/static/images/arabic-bread.jpg" class="card-img-top product-image" alt="خبز عربي">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">خبز عربي</h5>
+                            <p class="card-text text-muted">خبز عربي</p>
+                            <div class="mt-auto">
+                                <div class="mb-3">
+                                    <span class="product-old-price">15 ريال</span>
+                                    <span class="special-price">12 ريال</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="/product/1" class="btn btn-outline-primary">عرض التفاصيل</a>
+                                    <button class="btn btn-primary add-to-cart" data-id="1" data-name="خبز عربي">
+                                        <i class="fas fa-cart-plus me-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card product-card h-100">
+                        <img src="/static/images/whole-grain-bread.jpg" class="card-img-top product-image" alt="خبز الحبوب الكاملة">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">خبز الحبوب الكاملة</h5>
+                            <p class="card-text text-muted">خبز صحي</p>
+                            <div class="mt-auto">
+                                <div class="mb-3">
+                                    <span class="product-price">18 ريال</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="/product/2" class="btn btn-outline-primary">عرض التفاصيل</a>
+                                    <button class="btn btn-primary add-to-cart" data-id="2" data-name="خبز الحبوب الكاملة">
+                                        <i class="fas fa-cart-plus me-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card product-card h-100">
+                        <img src="/static/images/croissant.jpg" class="card-img-top product-image" alt="كرواسون">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">كرواسون</h5>
+                            <p class="card-text text-muted">معجنات</p>
+                            <div class="mt-auto">
+                                <div class="mb-3">
+                                    <span class="product-price">8 ريال</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="/product/3" class="btn btn-outline-primary">عرض التفاصيل</a>
+                                    <button class="btn btn-primary add-to-cart" data-id="3" data-name="كرواسون">
+                                        <i class="fas fa-cart-plus me-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- التقييمات -->
+        <div class="reviews-section mt-5 pt-5">
+            <h3 class="text-center mb-4 fw-bold">تقييمات العملاء</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h6 class="mb-0">أحمد محمد</h6>
+                                <div class="text-warning">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                            <p class="card-text">منتج ممتاز وجودة عالية، أنصح به بشدة.</p>
+                            <small class="text-muted">منذ يومين</small>
+                        </div>
+                    </div>
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <h6 class="mb-0">فاطمة العلي</h6>
+                                <div class="text-warning">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                            <p class="card-text">جودة جيدة جداً وسعر مناسب، سأطلب مرة أخرى بالتأكيد.</p>
+                            <small class="text-muted">منذ أسبوع</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">أضف تقييمك</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label class="form-label">التقييم</label>
+                                    <div class="text-warning">
+                                        <i class="far fa-star rating-star" data-rating="1"></i>
+                                        <i class="far fa-star rating-star" data-rating="2"></i>
+                                        <i class="far fa-star rating-star" data-rating="3"></i>
+                                        <i class="far fa-star rating-star" data-rating="4"></i>
+                                        <i class="far fa-star rating-star" data-rating="5"></i>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">تعليقك</label>
+                                    <textarea class="form-control" rows="4" placeholder="اكتب تعليقك هنا..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">إرسال التقييم</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{{end}}
+
+{{define "scripts"}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // التحكم في الكمية
+        document.getElementById('increaseQty').addEventListener('click', function() {
+            const qtyInput = document.getElementById('quantity');
+            qtyInput.value = parseInt(qtyInput.value) + 1;
+        });
+
+        document.getElementById('decreaseQty').addEventListener('click', function() {
+            const qtyInput = document.getElementById('quantity');
+            if (parseInt(qtyInput.value) > 1) {
+                qtyInput.value = parseInt(qtyInput.value) - 1;
+            }
+        });
+
+        // إضافة منتج للسلة
+        const addToCartButton = document.querySelector('.add-to-cart');
+        if (addToCartButton) {
+            addToCartButton.addEventListener('click', function() {
+                const productId = this.getAttribute('data-id');
+                const productName = this.getAttribute('data-name');
+                const quantity = document.getElementById('quantity').value;
+
+                // محاكاة إضافة المنتج للسلة
+                showToast(`تم إضافة ${quantity} × ${productName} إلى السلة`);
+
+                // تحديث عداد السلة
+                const cartCount = document.querySelector('.cart-count');
+                if (cartCount) {
+                    cartCount.textContent = parseInt(cartCount.textContent) + parseInt(quantity);
+                }
+            });
+        }
+
+        // نظام التقييم بالنجوم
+        const ratingStars = document.querySelectorAll('.rating-star');
+        let selectedRating = 0;
+
+        ratingStars.forEach(star => {
+            star.addEventListener('click', function() {
+                selectedRating = parseInt(this.getAttribute('data-rating'));
+                updateRating(selectedRating);
+            });
+
+            star.addEventListener('mouseenter', function() {
+                const hoverRating = parseInt(this.getAttribute('data-rating'));
+                updateRating(hoverRating);
+            });
+        });
+
+        document.querySelector('.rating-star').parentElement.addEventListener('mouseleave', function() {
+            updateRating(selectedRating);
+        });
+
+        function updateRating(rating) {
+            ratingStars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('far');
+                    star.classList.add('fas');
+                } else {
+                    star.classList.remove('fas');
+                    star.classList.add('far');
+                }
+            });
+        }
+    });
+</script>
+{{end}}

@@ -1,0 +1,155 @@
+{{define "content"}}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">تفاصيل الدور: {{.role.Name}}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="/admin/roles" class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-arrow-right"></i> العودة
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">معلومات الدور</div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th>المعرف:</th>
+                        <td>{{.role.ID}}</td>
+                    </tr>
+                    <tr>
+                        <th>اسم الدور:</th>
+                        <td>{{.role.Name}}</td>
+                    </tr>
+                    <tr>
+                        <th>الوصف:</th>
+                        <td>{{.role.Description}}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">صلاحيات الدور</div>
+            <div class="card-body">
+                <h5>الصلاحيات الحالية:</h5>
+                <div class="mb-3">
+                    {{range .permissions}}
+                        <span class="badge bg-info me-1">{{.Name}}</span>
+                    {{else}}
+                        <span class="text-muted">لا توجد صلاحيات</span>
+                    {{end}}
+                </div>
+
+                <h5>إضافة صلاحية:</h5>
+                <form id="assignPermissionForm">
+                    <div class="mb-3">
+                        <select class="form-select" id="permissionId" name="permission_id" required>
+                            <option value="" selected disabled>اختر صلاحية</option>
+                            {{range .allPermissions}}
+                                {{if not (contains $.permissions .Name)}}
+                                <option value="{{.ID}}">{{.Name}} - {{.Description}}</option>
+                                {{end}}
+                            {{end}}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">إضافة صلاحية</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mt-4">إدارة الصلاحيات</h3>
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>الصلاحية</th>
+                        <th>الوصف</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .permissions}}
+                    <tr>
+                        <td>{{.Name}}</td>
+                        <td>{{.Description}}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removePermission({{$.ID}})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="3" class="text-center">لا توجد صلاحيات</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('assignPermissionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const permissionId = document.getElementById('permissionId').value;
+    const roleId = {{.role.ID}};
+
+    fetch(`/admin/roles/${roleId}/permissions/${permissionId}`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert(data.error);
+        } else {
+            alert(data.message);
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء إضافة الصلاحية');
+    });
+});
+
+// إزالة صلاحية
+function removePermission(permissionId) {
+    const roleId = {{.role.ID}};
+
+    if (confirm('هل أنت متأكد من أنك تريد إزالة هذه الصلاحية؟')) {
+        fetch(`/admin/roles/${roleId}/permissions/${permissionId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert(data.error);
+            } else {
+                alert(data.message);
+                window.location.reload();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('حدث خطأ أثناء إزالة الصلاحية');
+        });
+    }
+}
+
+// دالة للتحقق مما إذا كانت الصلاحية موجودة بالفعل
+function contains(permissions, permissionName) {
+    return permissions.some(permission => permission.Name === permissionName);
+}
+</script>
+{{end}}

@@ -1,0 +1,118 @@
+{{ define "title" }}تعديل الملف الشخصي - متجر الخبز{{ end }}
+
+{{ define "content" }}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">الرئيسية</a></li>
+        <li class="breadcrumb-item"><a href="/profile">الملف الشخصي</a></li>
+        <li class="breadcrumb-item active">تعديل الملف الشخصي</li>
+    </ol>
+</nav>
+
+<div class="auth-card">
+    <div class="auth-header">
+        <h1><i class="fas fa-user-edit me-2"></i>تعديل الملف الشخصي</h1>
+        <p>تحديث معلوماتك الشخصية</p>
+    </div>
+
+    <div class="auth-body">
+        <form method="POST" action="/profile/edit" enctype="multipart/form-data">
+            {{ .csrfToken }}
+
+            <div class="row mb-4">
+                <div class="col-md-4 text-center">
+                    {{ if .user.Avatar }}
+                    <img src="{{ .user.Avatar }}" alt="الصورة الشخصية" class="profile-avatar mb-3">
+                    {{ else }}
+                    <img src="https://picsum.photos/seed/user{{ .user.ID }}/150/150.jpg" alt="الصورة الشخصية" class="profile-avatar mb-3">
+                    {{ end }}
+
+                    <div class="mb-3">
+                        <label for="avatar" class="form-label">الصورة الشخصية</label>
+                        <input type="file" class="form-control" id="avatar" name="avatar" accept="image/*">
+                        {{ if .errors.avatar }}
+                            <div class="form-text text-danger">
+                                {{ range .errors.avatar }}
+                                    {{ . }}
+                                {{ end }}
+                            </div>
+                        {{ end }}
+                        <div class="form-text">يمكنك رفع صورة بتنسيق JPG أو PNG بحجم أقصى 5 ميجابايت</div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">الاسم الأول</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" class="form-control" id="first_name" name="first_name" value="{{ .user.FirstName }}" required>
+                            </div>
+                            {{ if .errors.first_name }}
+                                <div class="form-text text-danger">
+                                    {{ range .errors.first_name }}
+                                        {{ . }}
+                                    {{ end }}
+                                </div>
+                            {{ end }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">الاسم الأخير</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" class="form-control" id="last_name" name="last_name" value="{{ .user.LastName }}" required>
+                            </div>
+                            {{ if .errors.last_name }}
+                                <div class="form-text text-danger">
+                                    {{ range .errors.last_name }}
+                                        {{ . }}
+                                    {{ end }}
+                                </div>
+                            {{ end }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">رقم الهاتف</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ .user.Phone }}" placeholder="أدخل رقم هاتفك">
+                        </div>
+                        {{ if .errors.phone }}
+                            <div class="form-text text-danger">
+                                {{ range .errors.phone }}
+                                    {{ . }}
+                                {{ end }}
+                            </div>
+                        {{ end }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">العنوان</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                            <textarea class="form-control" id="address" name="address" placeholder="أدخل عنوانك" rows="3">{{ .user.Address }}</textarea>
+                        </div>
+                        {{ if .errors.address }}
+                            <div class="form-text text-danger">
+                                {{ range .errors.address }}
+                                    {{ . }}
+                                {{ end }}
+                            </div>
+                        {{ end }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="/profile" class="btn btn-secondary me-md-2">
+                    <i class="fas fa-times me-2"></i>إلغاء
+                </a>
+                <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}

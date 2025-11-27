@@ -1,0 +1,77 @@
+{{define "content"}}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">المستخدمون</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="location.reload();">
+                <i class="fas fa-sync-alt"></i> تحديث
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>اسم المستخدم</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>الاسم الكامل</th>
+                        <th>الحالة</th>
+                        <th>الأدوار</th>
+                        <th>تاريخ الإنشاء</th>
+                        <th>آخر تحديث</th>
+                        <th>آخر تسجيل دخول</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range $index, $user := .users}}
+                    <tr>
+                        <td>{{$user.ID}}</td>
+                        <td>{{$user.Username}}</td>
+                        <td>{{$user.Email}}</td>
+                        <td>{{$user.FirstName}} {{$user.LastName}}</td>
+                        <td>
+                            {{if $user.IsActive}}
+                                <span class="badge bg-success">نشط</span>
+                            {{else}}
+                                <span class="badge bg-danger">غير نشط</span>
+                            {{end}}
+                        </td>
+                        <td>
+                            {{range $user.Roles}}
+                                <span class="badge bg-primary me-1">{{.Name}}</span>
+                            {{end}}
+                        </td>
+                        <td>{{$user.CreatedAt.Format "2006-01-02"}}</td>
+                        <td>{{$user.UpdatedAt.Format "2006-01-02"}}</td>
+                        <td>
+                            {{if $user.LastLogin}}
+                                {{$user.LastLogin.Format "2006-01-02 15:04"}}
+                            {{else}}
+                                لم يسجل دخوله بعد
+                            {{end}}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="/admin/users/{{$user.ID}}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="10" class="text-center">لا يوجد مستخدمون</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}
